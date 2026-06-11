@@ -30,7 +30,6 @@ const ls = {
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 };
 
-// Initialisiere leere Spielerliste, falls nicht vorhanden (KEINE Standardprofile)
 if (!ls.get("wm:players")) {
   ls.set("wm:players", []);
 }
@@ -46,7 +45,6 @@ const GROUPS = {
 };
 const ALL_TEAMS = Object.values(GROUPS).flat().sort();
 
-// Komplette 72 Partien [Gruppe, Heim, Gast, Tag im Juni, Uhrzeit, Spieltag]
 const RAW_MATCHES = [
   ["A","Mexiko","Südafrika","11","21:00",1], ["A","Südkorea","Tschechien","12","04:00",1],
   ["A","Tschechien","Südafrika","18","18:00",2], ["A","Mexiko","Südkorea","19","03:00",2],
@@ -99,7 +97,6 @@ const KO_ROUNDS = [
 const PHASES = [...MATCHDAYS.map(md => "md" + md), ...KO_ROUNDS.map(k => k.k)];
 const SLOTS_PER_PHASE = { md1: 3, md2: 3, md3: 3, ko32: 3, ko16: 2, ko8: 2, ko4: 1, final: 1 };
 
-// Zeit-Logik für Spieltagssperren-Hinweise
 const pad = n => String(n).padStart(2, "0");
 const getMs = m => Date.parse(`2026-06-${pad(parseInt(m.d))}T${m.t}:00+02:00`);
 const PHASE_STARTS = {};
@@ -109,21 +106,42 @@ MATCHDAYS.forEach(md => {
 });
 
 // ── LISTEN FÜR SPEZIAL & DROPDOWNS ─────────────────────────────────────────
-const SCORERS = ["Kylian Mbappé", "Erling Haaland", "Harry Kane", "Vinícius Júnior", "Lautaro Martínez", "Lamine Yamal", "Julián Álvarez", "Cristiano Ronaldo", "Mohamed Salah", "Memphis Depay", "Romelu Lukaku", "Olivier Giroud"];
-const KEEPERS = ["Thibaut Courtois", "Emiliano Martínez", "Alisson", "Marc-André ter Stegen", "Mike Maignan", "Unai Simón", "Jordan Pickford", "Yann Sommer", "Yassine Bounou"];
-const YOUNGSTERS = ["Lamine Yamal", "Endrick", "Arda Güler", "Pau Cubarsí", "Désiré Doué", "Estêvão", "João Neves", "Kobbie Mainoo"];
+const SCORERS = ["Kylian Mbappé", "Erling Haaland", "Harry Kane", "Vinícius Júnior", "Lautaro Martínez", "Lamine Yamal", "Julián Álvarez", "Cristiano Ronaldo", "Mohamed Salah", "Memphis Depay", "Romelu Lukaku", "Olivier Giroud", "Niclas Füllkrug", "Jamal Musiala", "Bukayo Saka", "Álvaro Morata", "Cody Gakpo"];
+const KEEPERS = ["Thibaut Courtois", "Emiliano Martínez", "Alisson", "Marc-André ter Stegen", "Alexander Nübel", "Mike Maignan", "Unai Simón", "Jordan Pickford", "Yann Sommer", "Yassine Bounou", "Diogo Costa", "Gianluigi Donnarumma"];
+const YOUNGSTERS = ["Lamine Yamal", "Endrick", "Arda Güler", "Pau Cubarsí", "Désiré Doué", "Estêvão", "João Neves", "Kobbie Mainoo", "Florian Wirtz", "Jude Bellingham", "Pedri", "Xavi Simons"];
 const GER_STAGES = ["Vorrunde", "Sechzehntelfinale", "Achtelfinale", "Viertelfinale", "Halbfinale", "Finale", "Weltmeister"];
 const FAVS = ["Frankreich", "England", "Brasilien", "Argentinien", "Spanien", "Portugal", "Deutschland", "Niederlande", "Uruguay", "Italien", "Belgien"].sort();
 
+// Stark erweiterte Spielerliste
 const BASE_PLAYERS = [
-  ["Kylian Mbappé", "Frankreich"], ["Antoine Griezmann", "Frankreich"], ["Mike Maignan", "Frankreich", 1],
-  ["Erling Haaland", "Norwegen"], ["Martin Ødegaard", "Norwegen"], ["Ørjan Nyland", "Norwegen", 1],
-  ["Harry Kane", "England"], ["Jude Bellingham", "England"], ["Jordan Pickford", "England", 1],
-  ["Vinícius Júnior", "Brasilien"], ["Rodrygo", "Brasilien"], ["Alisson", "Brasilien", 1],
-  ["Lautaro Martínez", "Argentinien"], ["Lionel Messi", "Argentinien"], ["Emiliano Martínez", "Argentinien", 1],
-  ["Lamine Yamal", "Spanien"], ["Pedri", "Spanien"], ["Unai Simón", "Spanien", 1],
-  ["Cristiano Ronaldo", "Portugal"], ["Bruno Fernandes", "Portugal"], ["Diogo Costa", "Portugal", 1],
-  ["Florian Wirtz", "Deutschland"], ["Jamal Musiala", "Deutschland"], ["Marc-André ter Stegen", "Deutschland", 1],
+  // Deutschland
+  ["Florian Wirtz", "Deutschland"], ["Jamal Musiala", "Deutschland"], ["Kai Havertz", "Deutschland"], ["Leroy Sané", "Deutschland"], ["İlkay Gündoğan", "Deutschland"], ["Antonio Rüdiger", "Deutschland"], ["Niclas Füllkrug", "Deutschland"], ["Joshua Kimmich", "Deutschland"], ["Marc-André ter Stegen", "Deutschland", 1], ["Alexander Nübel", "Deutschland", 1],
+  // Frankreich
+  ["Kylian Mbappé", "Frankreich"], ["Antoine Griezmann", "Frankreich"], ["Ousmane Dembélé", "Frankreich"], ["Aurélien Tchouaméni", "Frankreich"], ["Eduardo Camavinga", "Frankreich"], ["William Saliba", "Frankreich"], ["Théo Hernández", "Frankreich"], ["Mike Maignan", "Frankreich", 1],
+  // England
+  ["Harry Kane", "England"], ["Jude Bellingham", "England"], ["Bukayo Saka", "England"], ["Phil Foden", "England"], ["Declan Rice", "England"], ["Cole Palmer", "England"], ["Trent Alexander-Arnold", "England"], ["Jordan Pickford", "England", 1],
+  // Spanien
+  ["Lamine Yamal", "Spanien"], ["Pedri", "Spanien"], ["Nico Williams", "Spanien"], ["Dani Olmo", "Spanien"], ["Rodri", "Spanien"], ["Álvaro Morata", "Spanien"], ["Dani Carvajal", "Spanien"], ["Unai Simón", "Spanien", 1], ["David Raya", "Spanien", 1],
+  // Argentinien
+  ["Lionel Messi", "Argentinien"], ["Lautaro Martínez", "Argentinien"], ["Julián Álvarez", "Argentinien"], ["Alexis Mac Allister", "Argentinien"], ["Enzo Fernández", "Argentinien"], ["Rodrigo De Paul", "Argentinien"], ["Emiliano Martínez", "Argentinien", 1],
+  // Brasilien
+  ["Vinícius Júnior", "Brasilien"], ["Rodrygo", "Brasilien"], ["Raphinha", "Brasilien"], ["Endrick", "Brasilien"], ["Lucas Paquetá", "Brasilien"], ["Marquinhos", "Brasilien"], ["Alisson", "Brasilien", 1], ["Ederson", "Brasilien", 1],
+  // Portugal
+  ["Cristiano Ronaldo", "Portugal"], ["Bruno Fernandes", "Portugal"], ["Rafael Leão", "Portugal"], ["Bernardo Silva", "Portugal"], ["Diogo Jota", "Portugal"], ["Rúben Dias", "Portugal"], ["Vitinha", "Portugal"], ["Diogo Costa", "Portugal", 1],
+  // Niederlande
+  ["Cody Gakpo", "Niederlande"], ["Xavi Simons", "Niederlande"], ["Memphis Depay", "Niederlande"], ["Virgil van Dijk", "Niederlande"], ["Frenkie de Jong", "Niederlande"], ["Matthijs de Ligt", "Niederlande"], ["Bart Verbruggen", "Niederlande", 1],
+  // Belgien
+  ["Kevin De Bruyne", "Belgien"], ["Romelu Lukaku", "Belgien"], ["Jérémy Doku", "Belgien"], ["Leandro Trossard", "Belgien"], ["Amadou Onana", "Belgien"], ["Koen Casteels", "Belgien", 1],
+  // Italien
+  ["Nicolò Barella", "Italien"], ["Federico Chiesa", "Italien"], ["Alessandro Bastoni", "Italien"], ["Gianluigi Donnarumma", "Italien", 1],
+  // Norwegen
+  ["Erling Haaland", "Norwegen"], ["Martin Ødegaard", "Norwegen"], ["Alexander Sørloth", "Norwegen"], ["Ørjan Nyland", "Norwegen", 1],
+  // Kroatien
+  ["Luka Modrić", "Kroatien"], ["Andrej Kramarić", "Kroatien"], ["Joško Gvardiol", "Kroatien"], ["Dominik Livaković", "Kroatien", 1],
+  // Uruguay
+  ["Darwin Núñez", "Uruguay"], ["Federico Valverde", "Uruguay"], ["Ronald Araújo", "Uruguay"], ["Sergio Rochet", "Uruguay", 1],
+  // Diverse Stars
+  ["Mohamed Salah", "Ägypten"], ["Omar Marmoush", "Ägypten"], ["Son Heung-min", "Südkorea"], ["Kim Min-jae", "Südkorea"], ["Alphonso Davies", "Kanada"], ["Jonathan David", "Kanada"], ["Christian Pulisic", "USA"], ["Weston McKennie", "USA"], ["Matt Turner", "USA", 1], ["Achraf Hakimi", "Marokko"], ["Brahim Díaz", "Marokko"], ["Yassine Bounou", "Marokko", 1]
 ].map(([n, c, gk]) => ({ n, c, gk: !!gk }));
 
 const getOptions = (type) => {
@@ -139,7 +157,6 @@ const getOptions = (type) => {
 // ── FRAGEN GENERATOR ───────────────────────────────────────────────────────
 function getGroupBonus(md) {
   return [
-    { id: `b_md${md}_fav`, text: "Welcher Favorit patzt? (Unentschieden o. Niederlage)", type: "fav", pts: 5 },
     { id: `b_md${md}_00`, text: "Gibt es ein torloses 0:0?", type: "yn", pts: 2 },
     { id: `b_md${md}_red`, text: "Wie viele Rote Karten fallen insgesamt?", type: "num", pts: 4 },
     { id: `b_md${md}_yel`, text: "Wie viele Gelbe Karten fallen insgesamt?", type: "num", pts: 4 },
@@ -189,14 +206,12 @@ function App() {
   const [tab, setTab] = useState("matches");
   const [players, setPlayers] = useState([]);
   
-  // States für Tipps
   const [myBonus, setMyBonus] = useState({});
   const [myGroups, setMyGroups] = useState({});
   const [mySpecial, setMySpecial] = useState({});
   const [mySquad, setMySquad] = useState({});
   const [myVotes, setMyVotes] = useState({});
   
-  // Globale States
   const [takes, setTakes] = useState([]);
   const [customPlayers, setCustomPlayers] = useState([]);
   const [actual, setActual] = useState({ groups: {}, bonus: {}, special: {}, stats: {} });
@@ -218,7 +233,7 @@ function App() {
     if (existing) {
       adminFlag = existing.admin;
     } else {
-      adminFlag = pl.length === 0; // Der erste ist Admin
+      adminFlag = pl.length === 0;
       pl.push({ name: n, admin: adminFlag });
       ls.set("wm:players", pl);
     }
@@ -226,14 +241,12 @@ function App() {
     setMe(n); setAdmin(adminFlag);
     setPlayers(pl);
     
-    // Tipps laden
     setMyBonus(ls.get("wm:b:" + n, {}));
     setMyGroups(ls.get("wm:g:" + n, {}));
     setMySpecial(ls.get("wm:sp:" + n, {}));
     setMySquad(ls.get("wm:sq:" + n, {}));
     setMyVotes(ls.get("wm:v:" + n, {}));
     
-    // Globale Daten laden
     setTakes(ls.get("wm:takes", []));
     setCustomPlayers(ls.get("wm:customP", []));
     setActual(ls.get("wm:actual", { groups: {}, bonus: {}, special: {}, stats: {} }));
@@ -365,12 +378,12 @@ function MatchTab({ myBonus, setBonus, mySquad, setSquad, allP, addPlayer, check
               <div className="p-4 space-y-6">
                 <div>
                   <h4 className="text-xs font-bold text-slate-400 uppercase mb-2">Die Partien (Info)</h4>
-                  <div className="bg-slate-900/50 rounded-lg p-2 max-h-40 overflow-y-auto space-y-1">
+                  <div className="bg-slate-900/50 rounded-lg p-2 max-h-40 overflow-y-auto space-y-1 border border-slate-700/50">
                     {MATCHES.filter(m => m.md === md).map(m => (
-                      <div key={m.id} className="text-xs flex text-slate-300 items-center">
-                        <span className="w-6 text-slate-600 font-mono text-[10px]">{m.g}</span>
+                      <div key={m.id} className="text-xs flex text-slate-300 items-center border-b border-slate-800/50 pb-1 mb-1 last:border-0 last:mb-0 last:pb-0">
+                        <span className="w-6 text-slate-500 font-mono text-[10px]">{m.g}</span>
                         <span className="flex-1 text-right">{m.h}</span>
-                        <span className="text-slate-500 mx-2 text-[10px]">vs</span>
+                        <span className="text-slate-600 mx-2 text-[10px]">vs</span>
                         <span className="flex-1">{m.a}</span>
                         <span className="text-slate-500 text-[10px] w-20 text-right">{m.d}.6. - {m.t}</span>
                       </div>
@@ -469,9 +482,13 @@ function SquadSection({ phase, slots, mySquad, handleSquad, allP, started }) {
 
   const pData = mySquad[phase] || {};
   
-  // Sammle alle ausgewählten Spieler dieser Phase, um die Nationen zu sperren
   const allSelectedInPhase = [...(pData.tor||[]), ...(pData.score||[]), ...(pData.gk||[])].filter(Boolean);
   const usedNations = allSelectedInPhase.map(n => allP.find(p => p.n === n)?.c).filter(Boolean);
+
+  // Hier wird primär nach Land (a.c) und sekundär nach Name (a.n) sortiert
+  const sortedPlayers = [...allP]
+    .filter(p => c => c.gkOnly ? p.gk : true) // Später in der Schleife angewendet
+    .sort((a, b) => a.c.localeCompare(b.c) || a.n.localeCompare(b.n));
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -487,9 +504,9 @@ function SquadSection({ phase, slots, mySquad, handleSquad, allP, started }) {
               return (
                 <select key={i} value={val} onChange={e => handleSquad(phase, c.id, i, e.target.value)} className={`w-full text-sm px-2 py-1.5 rounded bg-slate-800 border ${started ? "border-amber-700/50 text-slate-400" : "border-slate-600"}`}>
                   <option value="">- Slot {i+1} -</option>
-                  {allP.filter(p => c.gkOnly ? p.gk : true).sort((a,b)=>a.n.localeCompare(b.n)).map(p => {
+                  {sortedPlayers.filter(p => c.gkOnly ? p.gk : true).map(p => {
                     const isUsed = usedNations.includes(p.c) && p.n !== val;
-                    return <option key={p.n} value={p.n} disabled={isUsed}>{p.n} ({p.c}) {isUsed ? '🔒' : ''}</option>
+                    return <option key={p.n} value={p.n} disabled={isUsed}>{p.c}: {p.n} {isUsed ? '🔒' : ''}</option>
                   })}
                 </select>
               )
@@ -573,7 +590,6 @@ function TakesTab({ takes, setTakes, myVotes, setVotes, isAdmin, players }) {
   
   const add = () => { if(nt.trim()){ setTakes([...takes, { id: "t"+Date.now(), text: nt.trim(), res: null }]); setNt(""); } };
 
-  // Verteilung berechnen für Anzeige
   const takeStats = {};
   takes.forEach(t => {
     takeStats[t.id] = { agree: 0, disagree: 0, total: 0 };
@@ -594,11 +610,11 @@ function TakesTab({ takes, setTakes, myVotes, setVotes, isAdmin, players }) {
     const count = side === "agree" ? tAgree : tDisagree;
     
     if (tTotal <= 1) return { win: 10, lose: 1 };
-    const ratio = (count - 1) / (tTotal - 1);
+    const ratio = (count - 1) / (tTotal - 1); 
     
     return {
       win: Math.max(1, Math.round(10 - 9 * ratio)),
-      lose: Math.max(1, Math.round(1 + 9 * ratio)) // Symmetrische Strafe
+      lose: Math.max(1, Math.round(1 + 9 * ratio)) 
     };
   };
   
@@ -648,12 +664,11 @@ function TakesTab({ takes, setTakes, myVotes, setVotes, isAdmin, players }) {
   );
 }
 
-// ── RANGLISTE & ADMIN TAB (Punkteberechnung) ───────────────────────────────
+// ── RANGLISTE (Punkteberechnung & Admin Anzeige) ───────────────────────────
 function RankTab({ players, actual, setActual, takes, isAdmin, allP }) {
   const [scores, setScores] = useState([]);
 
   useEffect(() => {
-    // Ermittle zuerst die globale Verteilung der Hot Takes
     const takeStats = {};
     takes.forEach(t => {
       takeStats[t.id] = { agree: 0, disagree: 0, total: 0 };
@@ -681,9 +696,9 @@ function RankTab({ players, actual, setActual, takes, isAdmin, allP }) {
           act.forEach((team, i) => { if(tip[i] === team) pts.groups += 2; });
         });
 
-        // 2. Bonusfragen
+        // 2. Bonusfragen 
         Object.keys(actual.bonus).forEach(qId => {
-          const actAns = actual.bonus[qId];
+          const actAns = actual.bonus[qId]; 
           const tipAns = myB[qId];
           if(!actAns || !tipAns) return;
           
@@ -693,19 +708,27 @@ function RankTab({ players, actual, setActual, takes, isAdmin, allP }) {
 
           if(qDef.type === "num") {
             const diff = Math.abs(Number(actAns) - Number(tipAns));
-            if(diff === 0) pts.bonus += qDef.pts; // Perfekt getroffen
-            else if (diff === 1) pts.bonus += Math.floor(qDef.pts / 2); // Nur 1 daneben -> halbe Punkte
-          } else {
+            if(diff === 0) pts.bonus += qDef.pts; 
+            else if (diff === 1) pts.bonus += Math.floor(qDef.pts / 2); 
+          } else if(qDef.type === "yn") {
             if(actAns.toLowerCase() === tipAns.toLowerCase()) pts.bonus += qDef.pts;
+          } else {
+            const actArray = Array.isArray(actAns) ? actAns : [actAns];
+            if(actArray.some(a => a.toLowerCase() === tipAns.toLowerCase())) pts.bonus += qDef.pts;
           }
         });
 
-        // 3. Spezialfragen
+        // 3. Spezialfragen 
         Object.keys(actual.special).forEach(sId => {
-          if(actual.special[sId] && actual.special[sId] === mySp[sId]) {
-            const def = SPECIALS.find(x=>x.id===sId);
-            if(def) pts.special += def.pts;
-          }
+          const actAns = actual.special[sId];
+          const tipAns = mySp[sId];
+          if(!actAns || !tipAns) return;
+          
+          const def = SPECIALS.find(x=>x.id===sId);
+          if(!def) return;
+
+          const actArray = Array.isArray(actAns) ? actAns : [actAns];
+          if(actArray.some(a => a.toLowerCase() === tipAns.toLowerCase())) pts.special += def.pts;
         });
 
         // 4. Spieler Punkte
@@ -729,21 +752,19 @@ function RankTab({ players, actual, setActual, takes, isAdmin, allP }) {
           });
         });
 
-        // 5. Hot Takes (Dynamische Formel & Symmetrisches Risiko)
+        // 5. Hot Takes
         takes.forEach(t => {
           if(t.res !== null && myV[t.id]) {
             const tv = takeStats[t.id];
             const isCorrect = (t.res==="true" && myV[t.id]==="agree") || (t.res==="false" && myV[t.id]==="disagree");
-            
-            // Ermittle die Anzahl der Personen auf deiner Seite (Gewinner/Verlierer)
             const mySideCount = myV[t.id] === "agree" ? tv.agree : tv.disagree;
             const ratio = tv.total > 1 ? (mySideCount - 1) / (tv.total - 1) : 0;
 
             if (isCorrect) {
-              const earned = Math.round(10 - (9 * ratio)); // Gewinne bis zu +10
+              const earned = Math.round(10 - (9 * ratio));
               pts.takes += Math.max(1, earned);
             } else {
-              const lost = Math.round(1 + (9 * ratio)); // Verliere bis zu -10
+              const lost = Math.round(1 + (9 * ratio));
               pts.takes -= Math.max(1, lost);
             }
           }
@@ -784,9 +805,39 @@ function RankTab({ players, actual, setActual, takes, isAdmin, allP }) {
   );
 }
 
-// ── ADMIN PANEL FÜR ERGEBNISSE ─────────────────────────────────────────────
+// ── KOMPONENTE: Multi-Select für Admin ─────────────────────────────────────
+function AdminMultiSelect({ opts, selected, onChange }) {
+  const [sel, setSel] = useState("");
+  const arr = Array.isArray(selected) ? selected : (selected ? [selected] : []);
+  
+  const add = () => { if(sel && !arr.includes(sel)) onChange([...arr, sel]); setSel(""); }
+  const remove = (val) => onChange(arr.filter(x => x !== val));
+
+  return (
+    <div className="flex flex-col gap-1 w-full max-w-xs">
+      <div className="flex gap-1">
+        <select value={sel} onChange={e=>setSel(e.target.value)} className="flex-1 px-2 py-1 text-xs bg-slate-900 border border-slate-600 rounded">
+          <option value="">- Gewinner -</option>
+          {opts.map(o => <option key={o}>{o}</option>)}
+        </select>
+        <button onClick={add} className="bg-emerald-600 px-2 rounded font-bold text-xs">+</button>
+      </div>
+      <div className="flex flex-wrap gap-1 mt-1">
+        {arr.map(s => (
+          <span key={s} onClick={()=>remove(s)} className="bg-slate-700 text-[10px] px-2 py-0.5 rounded flex items-center gap-1 cursor-pointer hover:bg-red-900 hover:text-red-300">
+            {s} ✕
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── NEUES ADMIN PANEL FÜR ERGEBNISSE ───────────────────────────────────────
 function AdminPanel({ actual, setActual, allP }) {
   const [open, setOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("bonus"); // Wir starten standardmäßig bei Bonus
+  
   const [statP, setStatP] = useState("");
   const [statPhase, setStatPhase] = useState("md1");
   const [statG, setStatG] = useState(0);
@@ -808,79 +859,137 @@ function AdminPanel({ actual, setActual, allP }) {
     setActual({...actual, stats});
   };
 
-  if(!open) return <button onClick={()=>setOpen(true)} className="w-full bg-slate-800 text-slate-400 py-3 rounded-xl border border-slate-700 font-bold hover:text-white transition mt-8">⚙️ Admin Control Panel öffnen</button>;
+  // Admin-Sortierung auch nach Land -> Spielername
+  const sortedAdminPlayers = [...allP].sort((a, b) => a.c.localeCompare(b.c) || a.n.localeCompare(b.n));
+
+  if(!open) return <button onClick={()=>setOpen(true)} className="w-full bg-slate-800 text-slate-400 py-3 rounded-xl border border-slate-700 font-bold hover:text-white transition mt-8 shadow-lg">⚙️ Admin Control Panel öffnen</button>;
 
   return (
-    <div className="bg-slate-900 rounded-xl border border-emerald-900/50 p-4 space-y-6 mt-8">
-      <div className="flex justify-between items-center border-b border-slate-700 pb-2">
-        <h2 className="font-bold text-emerald-400">⚙️ Admin Control Panel</h2>
-        <button onClick={()=>setOpen(false)} className="text-slate-400 hover:text-white">Schließen ✕</button>
+    <div className="bg-slate-900 rounded-xl border border-emerald-700 shadow-2xl p-0 overflow-hidden mt-8">
+      <div className="bg-emerald-900/40 px-4 py-3 flex justify-between items-center border-b border-emerald-800">
+        <h2 className="font-bold text-emerald-400 flex items-center gap-2">⚙️ Admin Control Panel</h2>
+        <button onClick={()=>setOpen(false)} className="text-slate-400 hover:text-white text-xs bg-slate-800 px-2 py-1 rounded">Schließen</button>
       </div>
 
-      {/* Stats eintragen */}
-      <div className="bg-slate-800 p-4 rounded-lg border border-slate-700">
-        <h3 className="font-bold text-sm text-slate-300 mb-3">1. Reale Spieler-Leistung</h3>
-        <p className="text-xs text-slate-500 mb-3">Punkte werden automatisch berechnet (Tore=3, Assist=2, CS=4).</p>
-        
-        <div className="flex flex-wrap gap-2 mb-4">
-          <select value={statPhase} onChange={e=>setStatPhase(e.target.value)} className="px-2 py-1 bg-slate-900 border border-slate-600 rounded text-sm"><option value="md1">Spieltag 1</option><option value="md2">Spieltag 2</option><option value="md3">Spieltag 3</option><option value="ko32">Sechzehntelf.</option><option value="ko16">Achtelfinale</option><option value="ko8">Viertelfinale</option><option value="ko4">Halbfinale</option><option value="final">Finale</option></select>
-          <select value={statP} onChange={e=>setStatP(e.target.value)} className="px-2 py-1 bg-slate-900 border border-slate-600 rounded text-sm flex-1 min-w-[150px]"><option value="">-- Spieler wählen --</option>{allP.sort((a,b)=>a.n.localeCompare(b.n)).map(p=><option key={p.n}>{p.n}</option>)}</select>
-          <input type="number" min="0" value={statG} onChange={e=>setStatG(e.target.value)} placeholder="Tore" className="w-16 px-2 py-1 bg-slate-900 border border-slate-600 rounded text-sm text-center" title="Tore" />
-          <input type="number" min="0" value={statA} onChange={e=>setStatA(e.target.value)} placeholder="Assists" className="w-16 px-2 py-1 bg-slate-900 border border-slate-600 rounded text-sm text-center" title="Vorlagen" />
-          <label className="flex items-center gap-1 text-xs px-2"><input type="checkbox" checked={statCs} onChange={e=>setStatCs(e.target.checked)} className="accent-emerald-500"/> CS (Keeper)</label>
-          <button onClick={addStat} className="bg-emerald-600 px-3 py-1 rounded text-sm font-bold">Add</button>
-        </div>
-
-        <div className="space-y-2 max-h-40 overflow-y-auto">
-          {Object.entries(actual.stats || {}).map(([ph, players]) => (
-            Object.entries(players).map(([pName, st]) => (
-              <div key={ph+pName} className="flex justify-between items-center text-xs bg-slate-900 px-2 py-1 rounded border border-slate-700">
-                <span className="font-bold text-emerald-400 w-16">{ph}</span>
-                <span className="flex-1">{pName}</span>
-                <span className="w-32 text-right text-slate-400">T:{st.g} | A:{st.a} | {st.cs?'CS:Ja':'CS:-'}</span>
-                <button onClick={()=>removeStat(ph, pName)} className="ml-3 text-red-500 font-bold hover:text-red-400">X</button>
-              </div>
-            ))
-          ))}
-        </div>
+      <div className="flex bg-slate-800 border-b border-slate-700">
+        <button onClick={()=>setActiveTab("stats")} className={`flex-1 py-2 text-xs font-bold transition ${activeTab==="stats"?"bg-slate-700 text-emerald-400":"text-slate-400 hover:bg-slate-700/50"}`}>👤 Spieler-Stats</button>
+        <button onClick={()=>setActiveTab("bonus")} className={`flex-1 py-2 text-xs font-bold transition ${activeTab==="bonus"?"bg-slate-700 text-emerald-400":"text-slate-400 hover:bg-slate-700/50"}`}>🎲 Bonusfragen</button>
+        <button onClick={()=>setActiveTab("special")} className={`flex-1 py-2 text-xs font-bold transition ${activeTab==="special"?"bg-slate-700 text-emerald-400":"text-slate-400 hover:bg-slate-700/50"}`}>⭐ Spezialfragen</button>
       </div>
 
-      {/* Bonusfragen Auflösen */}
-      <div className="bg-slate-800 p-4 rounded-lg border border-slate-700">
-        <h3 className="font-bold text-sm text-slate-300 mb-3">2. Bonusfragen Auflösen</h3>
-        <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
-          {[...MATCHDAYS.flatMap(md=>getGroupBonus(md)), ...Object.values(KO_BONUS).flat()].map(q => (
-            <div key={q.id} className="flex justify-between items-center gap-2 border-b border-slate-700/50 pb-2">
-              <span className="text-[10px] text-slate-400 flex-1 truncate">{q.id.split("_")[0]}: {q.text}</span>
-              {q.type === "num" ? (
-                 <input type="number" min="0" value={actual.bonus[q.id]||""} onChange={e=>setActual({...actual, bonus: {...actual.bonus, [q.id]: e.target.value}})} className="w-20 px-2 py-1 text-xs bg-slate-900 border border-slate-600 rounded text-center"/>
-              ) : (
-                 <select value={actual.bonus[q.id]||""} onChange={e=>setActual({...actual, bonus: {...actual.bonus, [q.id]: e.target.value}})} className="w-32 px-2 py-1 text-xs bg-slate-900 border border-slate-600 rounded">
-                   <option value="">- Lösung -</option>
-                   {getOptions(q.type).map(o=><option key={o}>{o}</option>)}
-                 </select>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Spezialfragen Auflösen */}
-      <div className="bg-slate-800 p-4 rounded-lg border border-slate-700">
-        <h3 className="font-bold text-sm text-slate-300 mb-3">3. Spezialfragen Auflösen</h3>
-        <div className="space-y-3">
-          {SPECIALS.map(s => (
-            <div key={s.id} className="flex justify-between items-center gap-2 border-b border-slate-700/50 pb-2">
-              <span className="text-[10px] text-slate-400 flex-1 truncate">{s.i} {s.l}</span>
-              <select value={actual.special[s.id]||""} onChange={e=>setActual({...actual, special: {...actual.special, [s.id]: e.target.value}})} className="w-32 px-2 py-1 text-xs bg-slate-900 border border-slate-600 rounded">
-                 <option value="">- Lösung -</option>
-                 {getOptions(s.type).map(o=><option key={o}>{o}</option>)}
+      <div className="p-4">
+        {/* TAB 1: SPIELER-STATS */}
+        {activeTab === "stats" && (
+          <div className="space-y-4">
+            <p className="text-xs text-slate-400">Trage hier ein, welcher Spieler in welchem Spieltag Tore/Vorlagen erzielt hat oder als Torwart ohne Gegentor blieb. Die Punkte aller Tipper werden automatisch berechnet.</p>
+            
+            <div className="bg-slate-800 p-3 rounded-lg border border-slate-700 flex flex-wrap gap-2">
+              <select value={statPhase} onChange={e=>setStatPhase(e.target.value)} className="px-2 py-1.5 bg-slate-900 border border-slate-600 rounded text-xs"><option value="md1">Spieltag 1</option><option value="md2">Spieltag 2</option><option value="md3">Spieltag 3</option><option value="ko32">Sechzehntelf.</option><option value="ko16">Achtelfinale</option><option value="ko8">Viertelfinale</option><option value="ko4">Halbfinale</option><option value="final">Finale</option></select>
+              <select value={statP} onChange={e=>setStatP(e.target.value)} className="px-2 py-1.5 bg-slate-900 border border-slate-600 rounded text-xs flex-1 min-w-[150px]">
+                <option value="">-- Spieler wählen --</option>
+                {sortedAdminPlayers.map(p=><option key={p.n}>{p.c}: {p.n}</option>)}
               </select>
+              <input type="number" min="0" value={statG} onChange={e=>setStatG(e.target.value)} placeholder="Tore" className="w-16 px-2 py-1 bg-slate-900 border border-slate-600 rounded text-sm text-center" title="Tore" />
+              <input type="number" min="0" value={statA} onChange={e=>setStatA(e.target.value)} placeholder="Assists" className="w-16 px-2 py-1 bg-slate-900 border border-slate-600 rounded text-sm text-center" title="Vorlagen" />
+              <label className="flex items-center gap-1 text-xs px-2"><input type="checkbox" checked={statCs} onChange={e=>setStatCs(e.target.checked)} className="accent-emerald-500"/> CS</label>
+              <button onClick={addStat} className="bg-emerald-600 px-3 py-1 rounded text-sm font-bold w-full sm:w-auto mt-2 sm:mt-0">Hinzufügen</button>
             </div>
-          ))}
-        </div>
-      </div>
 
+            <div className="bg-slate-900/50 rounded-lg p-2 max-h-60 overflow-y-auto space-y-1">
+              {Object.keys(actual.stats || {}).length === 0 && <p className="text-xs text-slate-500 text-center py-4">Noch keine Stats eingetragen.</p>}
+              {Object.entries(actual.stats || {}).map(([ph, players]) => (
+                Object.entries(players).map(([pName, st]) => (
+                  <div key={ph+pName} className="flex justify-between items-center text-xs bg-slate-800 px-3 py-2 rounded border border-slate-700">
+                    <span className="font-bold text-emerald-400 w-16">{ph}</span>
+                    <span className="flex-1 font-medium">{pName}</span>
+                    <span className="w-32 text-right text-slate-400">Tore: {st.g} | Vorl: {st.a} {st.cs && <span className="ml-1 text-emerald-400 font-bold">(CS)</span>}</span>
+                    <button onClick={()=>removeStat(ph, pName.split(": ")[1] || pName)} className="ml-4 bg-red-900/50 text-red-400 hover:bg-red-800 px-2 py-0.5 rounded font-bold">X</button>
+                  </div>
+                ))
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: BONUSFRAGEN NACH SPIELTAGEN SORTIERT */}
+        {activeTab === "bonus" && (
+          <div className="space-y-4">
+            <p className="text-xs text-slate-400">Trage hier die richtigen Lösungen der Spieltags-Fragen ein. Gibt es mehrere Gewinner (z.B. "Meiste Tore"), kannst du mehrere Teams hinzufügen.</p>
+            <div className="bg-slate-800 p-3 rounded-lg border border-slate-700 max-h-[500px] overflow-y-auto pr-2 space-y-6">
+              
+              {/* Gruppenphase */}
+              {MATCHDAYS.map(md => (
+                <div key={`admin_md_${md}`}>
+                  <h4 className="font-bold text-emerald-400 text-xs mb-3 border-b border-slate-700 pb-1 uppercase tracking-wider">⚽ Spieltag {md}</h4>
+                  <div className="space-y-3">
+                    {getGroupBonus(md).map(q => (
+                      <div key={q.id} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-700/30 pb-3 last:border-0 last:pb-0">
+                        <span className="text-[11px] text-slate-300 flex-1 pr-2">{q.text}</span>
+                        <div className="w-full sm:w-auto">
+                          {q.type === "num" ? (
+                             <input type="number" min="0" value={actual.bonus[q.id]||""} onChange={e=>setActual({...actual, bonus: {...actual.bonus, [q.id]: e.target.value}})} className="w-full sm:w-24 px-2 py-1 text-xs bg-slate-900 border border-slate-600 rounded text-center"/>
+                          ) : q.type === "yn" ? (
+                             <select value={actual.bonus[q.id]||""} onChange={e=>setActual({...actual, bonus: {...actual.bonus, [q.id]: e.target.value}})} className="w-full sm:w-24 px-2 py-1 text-xs bg-slate-900 border border-slate-600 rounded">
+                               <option value="">- Lösung -</option>
+                               {getOptions(q.type).map(o=><option key={o}>{o}</option>)}
+                             </select>
+                          ) : (
+                             <AdminMultiSelect opts={getOptions(q.type)} selected={actual.bonus[q.id]} onChange={arr => setActual({...actual, bonus: {...actual.bonus, [q.id]: arr}})} />
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              {/* KO Runden */}
+              {KO_ROUNDS.map(ko => (
+                <div key={`admin_${ko.k}`}>
+                  <h4 className="font-bold text-purple-400 text-xs mb-3 border-b border-slate-700 pb-1 uppercase tracking-wider">🏆 {ko.l}</h4>
+                  <div className="space-y-3">
+                    {(KO_BONUS[ko.k] || []).map(q => (
+                      <div key={q.id} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-700/30 pb-3 last:border-0 last:pb-0">
+                        <span className="text-[11px] text-slate-300 flex-1 pr-2">{q.text}</span>
+                        <div className="w-full sm:w-auto">
+                          {q.type === "num" ? (
+                             <input type="number" min="0" value={actual.bonus[q.id]||""} onChange={e=>setActual({...actual, bonus: {...actual.bonus, [q.id]: e.target.value}})} className="w-full sm:w-24 px-2 py-1 text-xs bg-slate-900 border border-slate-600 rounded text-center"/>
+                          ) : q.type === "yn" ? (
+                             <select value={actual.bonus[q.id]||""} onChange={e=>setActual({...actual, bonus: {...actual.bonus, [q.id]: e.target.value}})} className="w-full sm:w-24 px-2 py-1 text-xs bg-slate-900 border border-slate-600 rounded">
+                               <option value="">- Lösung -</option>
+                               {getOptions(q.type).map(o=><option key={o}>{o}</option>)}
+                             </select>
+                          ) : (
+                             <AdminMultiSelect opts={getOptions(q.type)} selected={actual.bonus[q.id]} onChange={arr => setActual({...actual, bonus: {...actual.bonus, [q.id]: arr}})} />
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: SPEZIALFRAGEN */}
+        {activeTab === "special" && (
+          <div className="space-y-4">
+             <p className="text-xs text-slate-400">Löse hier am Ende des Turniers die Spezialfragen auf. Auch hier sind bei Torschützenkönig etc. mehrere Antworten möglich.</p>
+             <div className="bg-slate-800 p-3 rounded-lg border border-slate-700 space-y-3">
+               {SPECIALS.map(s => (
+                 <div key={s.id} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-700/50 pb-3 last:border-0 last:pb-0">
+                   <span className="text-[11px] text-slate-300 flex-1">{s.i} {s.l}</span>
+                   <div className="w-full sm:w-auto">
+                     <AdminMultiSelect opts={getOptions(s.type)} selected={actual.special[s.id]} onChange={arr => setActual({...actual, special: {...actual.special, [s.id]: arr}})} />
+                   </div>
+                 </div>
+               ))}
+             </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
